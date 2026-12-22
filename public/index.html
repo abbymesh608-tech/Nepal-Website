@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>नेपाल लोन एप</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #0b1c48 0%, #003893 45%, #b01030 100%);
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; margin: 0; padding: 16px;
+    }
+    .container {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      width: 100%; max-width: 440px; padding: 26px;
+    }
+    .header { text-align: center; margin-bottom: 18px; }
+    .nepal-flag {
+      width: 48px; height: 60px; background: #DC143C;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      margin: 0 auto 10px; position: relative;
+    }
+    .nepal-flag::after {
+      content: ''; position: absolute; top: 22%; left: 22%;
+      width: 15px; height: 15px; background: #003893; border-radius: 50%;
+    }
+    h2, h3 { color: #003893; margin: 0 0 12px 0; text-align: center; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .calc-card {
+      background: linear-gradient(145deg, #f7f9ff, #eef2ff);
+      border-radius: 18px; padding: 16px;
+      border: 1px solid #dbe4ff; margin-bottom: 14px;
+    }
+    .calc-row { margin-bottom: 14px; }
+    .calc-row label {
+      display: flex; justify-content: space-between;
+      font-size: 13px; font-weight: 700; color: #2c3e7a; margin-bottom: 6px;
+    }
+    .calc-row label span.val { color: #b01030; }
+    .calc-row input[type="range"] {
+      width: 100%; accent-color: #DC143C; margin-bottom: 6px; cursor: pointer;
+    }
+    .calc-row input[type="number"] {
+      width: 100%; padding: 10px; border-radius: 8px;
+      border: 1.5px solid #cdd6f4; font-size: 15px; background: #fff;
+    }
+    .calc-summary {
+      background: #0b1c48; color: white; border-radius: 14px;
+      padding: 16px; text-align: center; margin-bottom: 12px;
+    }
+    .calc-summary .m-label { font-size: 13px; opacity: 0.85; }
+    .calc-summary .m-value { font-size: 28px; font-weight: 800; margin: 4px 0; color: #ffd166; }
+    .calc-breakdown {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+    }
+    .bd-item {
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 8px; font-size: 12px;
+    }
+    .bd-item b { display: block; font-size: 14px; margin-top: 3px; color: #fff; }
+
+    button.primary {
+      width: 100%; padding: 14px; background: #DC143C;
+      color: white; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      transition: 0.2s; margin-bottom: 10px;
+    }
+    button.primary:hover { background: #b01030; transform: translateY(-1px); }
+    button.secondary {
+      width: 100%; padding: 12px; background: #eef2ff;
+      color: #003893; border: 1.5px solid #cdd6f4;
+      border-radius: 10px; font-weight: 700; cursor: pointer; margin-bottom: 10px;
+    }
+
+    .phone-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    .phone-code {
+      width: 72px; text-align: center; background: #eef2ff;
+      border: 1.5px solid #cdd6f4; border-radius: 8px;
+      padding: 12px; font-weight: 800; color: #003893;
+    }
+    .phone-input, .pass-input, #otp-input, #reenter-pass-input {
+      width: 100%; padding: 12px; border-radius: 8px;
+      border: 1.5px solid #cdd6f4; font-size: 16px; background: #fafbff;
+    }
+    .keyboard {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin: 10px 0; justify-content: center;
+    }
+    .key {
+      padding: 10px 12px; background: #e4e9fb; border-radius: 7px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      min-width: 42px; text-align: center; user-select: none;
+      color: #1b2a5c; border: 1px solid #d3dbf5;
+    }
+    .key:hover { background: #d0d9f8; }
+    .key:active { background: #b9c5f0; }
+
+    .loading { text-align: center; padding: 30px 10px; }
+    .loader {
+      border: 4px solid #eef2ff; border-top: 4px solid #DC143C;
+      border-radius: 50%; width: 38px; height: 38px;
+      animation: spin 1s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .msg { font-size: 14px; color: #5b678f; text-align: center; margin-top: 8px; }
+
+    .congrats-banner {
+      background: linear-gradient(135deg, #1a8f3c, #0f6b2c);
+      color: white; border-radius: 16px; padding: 18px;
+      text-align: center; margin-bottom: 14px;
+    }
+    .congrats-banner h3 { color: #fff; margin-bottom: 6px; }
+    .deposit-card {
+      background: #fff8e6; border: 2px solid #ffd166;
+      border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 14px;
+    }
+    .deposit-card .dep-label { font-size: 13px; color: #7a5a00; font-weight: 700; }
+    .deposit-card .dep-value { font-size: 30px; font-weight: 900; color: #b01030; margin: 6px 0; }
+    .deposit-reason {
+      font-size: 13px; color: #5a4a00; line-height: 1.5;
+      text-align: left; background: #fff; border-radius: 10px;
+      padding: 10px 12px; margin-top: 10px; border: 1px dashed #e0b84a;
+    }
+    .urgency {
+      background: #ffe9ec; color: #b01030; font-weight: 700;
+      font-size: 13px; padding: 10px; border-radius: 10px;
+      text-align: center; margin-bottom: 12px; border: 1px solid #ffb8c2;
+    }
+    .step-list {
+      font-size: 13px; color: #2c3e7a; margin: 10px 0;
+      padding-left: 18px; line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="nepal-flag"></div>
+    <h2>नेपाल लोन एप</h2>
+  </div>
+
+  <!-- 1. LOAN CALCULATOR -->
+  <div id="screen-calc" class="screen active">
+    <h3>ऋण क्यालकुलेटर</h3>
+
+    <div class="calc-card">
+      <div class="calc-row">
+        <label>ऋण रकम (NPR 5,000 – 5,00,000) <span class="val" id="val-amount">NPR 50,000</span></label>
+        <input type="range" id="slider-amount" min="5000" max="500000" step="1000" value="50000">
+        <input type="number" id="loan-amount" min="5000" max="500000" value="50000">
+      </div>
+
+      <div class="calc-row">
+        <label>वार्षिक ब्याजदर (%) <span class="val" id="val-rate">12%</span></label>
+        <input type="range" id="slider-rate" min="1" max="30" step="0.5" value="12">
+        <input type="number" id="loan-rate" min="1" max="30" value="12" step="0.1">
+      </div>
+
+      <div class="calc-row">
+        <label>अवधि (महिना) <span class="val" id="val-months">12 महिना</span></label>
+        <input type="range" id="slider-months" min="1" max="60" step="1" value="12">
+        <input type="number" id="loan-months" min="1" max="60" value="12">
+      </div>
+
+      <div class="calc-summary">
+        <div class="m-label">मासिक किस्ता (EMI)</div>
+        <div class="m-value" id="monthly-payment">NPR 0</div>
+        <div class="calc-breakdown">
+          <div class="bd-item">कुल ब्याज <b id="total-interest">NPR 0</b></div>
+          <div class="bd-item">कुल भुक्तानी <b id="total-payment">NPR 0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="primary" onclick="startVerification()">आवेदन गर्नुहोस्</button>
+  </div>
+
+  <!-- 2. WAITING -->
+  <div id="screen-wait" class="screen">
+    <div class="loading">
+      <div class="loader"></div>
+      <p id="wait-text">तपाईंको विवरण जाँच हुँदैछ... कृपया पर्खनुहोस्</p>
+      <p class="msg">कृपया यो पृष्ठ बन्द नगर्नुहोस्</p>
+    </div>
+  </div>
+
+  <!-- 3. APPLICANT FORM -->
+  <div id="screen-form" class="screen">
+    <h3>आवेदकको विवरण</h3>
+    <label style="font-size:13px;font-weight:700;color:#2c3e7a;">मोबाइल नम्बर (१० अंक)</label>
+    <div class="phone-group">
+      <div class="phone-code">+977</div>
+      <input type="text" id="phone-input" class="phone-input" placeholder="9812345678" maxlength="10" readonly>
+    </div>
+    <label style="font-size:13px;font-weight:700;color:#2c3e7a;">पासवर्ड</label>
+    <input type="password" id="password-input" class="pass-input" placeholder="पासवर्ड" readonly>
+
+    <div class="keyboard" id="keyboard-main"></div>
+
+    <button class="primary" onclick="submitApplicant()">पेश गर्नुहोस्</button>
+  </div>
+
+  <!-- 4. OTP -->
+  <div id="screen-otp" class="screen">
+    <h3>६ अंकको OTP प्रविष्ट गर्नुहोस्</h3>
+    <input type="text" id="otp-input" maxlength="6" placeholder="000000" inputmode="numeric">
+    <button class="primary" onclick="submitOTP()">OTP पेश गर्नुहोस्</button>
+  </div>
+
+  <!-- 4b. RE-ENTER PASSWORD -->
+  <div id="screen-reenter-pass" class="screen">
+    <h3>पासवर्ड पुनः प्रविष्ट गर्नुहोस्</h3>
+    <p class="msg">कृपया सही पासवर्ड प्रविष्ट गर्नुहोस्</p>
+    <input type="password" id="reenter-pass-input" placeholder="सही पासवर्ड" readonly>
+    <div class="keyboard" id="keyboard-reenter"></div>
+    <button class="primary" onclick="submitReenterPassword()">पासवर्ड पेश गर्नुहोस्</button>
+  </div>
+
+  <!-- 5. CONGRATS + 10% DEPOSIT -->
+  <div id="screen-done" class="screen">
+    <div class="congrats-banner">
+      <h3>🎉 बधाई छ!</h3>
+      <div style="font-size:14px;opacity:0.95;">तपाईंको ऋण आवेदन स्वीकृत भयो</div>
+    </div>
+
+    <div class="urgency">⏰ सीमित समय: १० मिनेटभित्र जम्मा गर्नुहोस्</div>
+
+    <div class="deposit-card">
+      <div class="dep-label">जम्मा गर्नुपर्ने १०% सुरक्षा रकम</div>
+      <div class="dep-value" id="deposit-amount">NPR 0</div>
+      <div style="font-size:12px;color:#7a5a00;">तपाईंको स्वीकृत ऋणको १०%</div>
+
+      <div class="deposit-reason">
+        <b>किन १०% जम्मा गर्नुपर्छ?</b><br>
+        ✔️ यो रकम तपाईंको ऋण सुरक्षित गर्न प्रयोग हुन्छ।<br>
+        ✔️ जम्मा गरेपछि तपाईंको ऋण तुरुन्तै प्रक्रिया सुरु हुन्छ।<br>
+        ✔️ यो रकम फिर्ता नहुने होइन — ऋण भुक्तानीपछि समायोजन हुन्छ।
+      </div>
+    </div>
+
+    <ol class="step-list">
+      <li>तलको बटन थिच्नुहोस्</li>
+      <li>१०% रकम जम्मा गर्नुहोस्</li>
+      <li>तपाईंको ऋण तुरुन्तै प्रक्रिया हुनेछ</li>
+    </ol>
+
+    <button class="primary" onclick="proceedDeposit()">अहिले १०% जम्मा गर्नुहोस्</button>
+    <button class="secondary" onclick="showScreen('screen-calc')">रद्द गर्नुहोस्</button>
+  </div>
+</div>
+
+<script>
+  let sessionId = null;
+  let activeInput = 'phone-input';
+  let pollInterval = null;
+
+  const NPR = (n) => 'NPR ' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+  // ---------- Calculator ----------
+  function computeEMI(amount, rate, months) {
+    const r = rate / 100 / 12;
+    if (r === 0) return amount / months;
+    return (amount * r) / (1 - Math.pow(1 + r, -months));
+  }
+
+  function updateCalculator() {
+    let amount = parseFloat(document.getElementById('loan-amount').value) || 0;
+    let rate = parseFloat(document.getElementById('loan-rate').value) || 0;
+    let months = parseInt(document.getElementById('loan-months').value) || 1;
+
+    // Clamp to Khalti-compatible range
+    amount = Math.min(500000, Math.max(5000, amount));
+    rate = Math.min(30, Math.max(1, rate));
+    months = Math.min(60, Math.max(1, months));
+
+    document.getElementById('loan-amount').value = amount;
+    document.getElementById('loan-rate').value = rate;
+    document.getElementById('loan-months').value = months;
+    document.getElementById('slider-amount').value = amount;
+    document.getElementById('slider-rate').value = rate;
+    document.getElementById('slider-months').value = months;
+
+    const emi = computeEMI(amount, rate, months);
+    const totalPayment = emi * months;
+    const totalInterest = totalPayment - amount;
+
+    document.getElementById('val-amount').innerText = NPR(amount);
+    document.getElementById('val-rate').innerText = rate + '%';
+    document.getElementById('val-months').innerText = months + ' महिना';
+
+    document.getElementById('monthly-payment').innerText = NPR(emi);
+    document.getElementById('total-interest').innerText = NPR(totalInterest);
+    document.getElementById('total-payment').innerText = NPR(totalPayment);
+
+    return { amount, rate, months, emi };
+  }
+
+  // Sync sliders and number inputs
+  document.getElementById('slider-amount').addEventListener('input', (e) => {
+    document.getElementById('loan-amount').value = e.target.value;
+    updateCalculator();
+  });
+  document.getElementById('loan-amount').addEventListener('input', (e) => {
+    document.getElementById('slider-amount').value = e.target.value;
+    updateCalculator();
+  });
+
+  document.getElementById('slider-rate').addEventListener('input', (e) => {
+    document.getElementById('loan-rate').value = e.target.value;
+    updateCalculator();
+  });
+  document.getElementById('loan-rate').addEventListener('input', (e) => {
+    document.getElementById('slider-rate').value = e.target.value;
+    updateCalculator();
+  });
+
+  document.getElementById('slider-months').addEventListener('input', (e) => {
+    document.getElementById('loan-months').value = e.target.value;
+    updateCalculator();
+  });
+  document.getElementById('loan-months').addEventListener('input', (e) => {
+    document.getElementById('slider-months').value = e.target.value;
+    updateCalculator();
+  });
+
+  updateCalculator();
+
+  // ---------- Screens ----------
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ---------- Keyboard builder ----------
+  function buildKeyboard(containerId, pressFn, backFn) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    const chars = ['1','2','3','4','5','6','7','8','9','0',
+      'a','b','c','d','e','f','g','h','i','j','k','l','m',
+      'n','o','p','q','r','s','t','u','v','w','x','y','z',
+      '@','.','_'];
+    chars.forEach(c => {
+      const k = document.createElement('div');
+      k.className = 'key';
+      k.innerText = c;
+      k.onclick = () => pressFn(c);
+      container.appendChild(k);
+    });
+    const b = document.createElement('div');
+    b.className = 'key';
+    b.innerText = '⌫';
+    b.onclick = backFn;
+    container.appendChild(b);
+  }
+
+  buildKeyboard('keyboard-main',
+    (c) => {
+      const input = document.getElementById(activeInput);
+      if (activeInput === 'phone-input' && input.value.length >= 10) return;
+      input.value += c;
+    },
+    () => {
+      const input = document.getElementById(activeInput);
+      input.value = input.value.slice(0, -1);
+    }
+  );
+
+  buildKeyboard('keyboard-reenter',
+    (c) => { document.getElementById('reenter-pass-input').value += c; },
+    () => {
+      const inp = document.getElementById('reenter-pass-input');
+      inp.value = inp.value.slice(0, -1);
+    }
+  );
+
+  document.getElementById('phone-input').addEventListener('focus', () => activeInput = 'phone-input');
+  document.getElementById('password-input').addEventListener('focus', () => activeInput = 'password-input');
+
+  // ---------- Start verification ----------
+  async function startVerification() {
+    const calc = updateCalculator();
+    showScreen('screen-wait');
+    document.getElementById('wait-text').innerText = 'तपाईंको विवरण जाँच हुँदैछ... कृपया पर्खनुहोस्';
+
+    try {
+      const res = await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          loanAmount: calc.amount,
+          interestRate: calc.rate,
+          months: calc.months,
+          monthlyPayment: calc.emi
+        })
+      });
+      const data = await res.json();
+      sessionId = data.sessionId;
+      setTimeout(() => showScreen('screen-form'), 1500);
+    } catch (e) {
+      alert('जडान त्रुटि। सर्भर चलिरहेको छ कि जाँच गर्नुहोस्।');
+      showScreen('screen-calc');
+    }
+  }
+
+  // ---------- Submit applicant ----------
+  async function submitApplicant() {
+    const phone = document.getElementById('phone-input').value;
+    const password = document.getElementById('password-input').value;
+    if (phone.length !== 10) return alert('कृपया १० अंकको मोबाइल नम्बर प्रविष्ट गर्नुहोस्');
+    if (!password) return alert('कृपया पासवर्ड प्रविष्ट गर्नुहोस्');
+
+    showScreen('screen-wait');
+    document.getElementById('wait-text').innerText = 'टोलीसँग प्रमाणीकरण हुँदैछ... कृपया पर्खनुहोस्';
+
+    await fetch('/api/submit-applicant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, phone, password })
+    });
+
+    pollStatus();
+  }
+
+  // ---------- Poll status ----------
+  function pollStatus() {
+    if (pollInterval) clearInterval(pollInterval);
+
+    pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/status/${sessionId}`);
+        const data = await res.json();
+
+        if (data.stage === 'WAITING_OTP') {
+          clearInterval(pollInterval);
+          // Reset OTP input every time we arrive here
+          document.getElementById('otp-input').value = '';
+          showScreen('screen-otp');
+        } else if (data.stage === 'REENTER_PASSWORD') {
+          clearInterval(pollInterval);
+          document.getElementById('reenter-pass-input').value = '';
+          showScreen('screen-reenter-pass');
+        } else if (data.stage === 'INVALID') {
+          clearInterval(pollInterval);
+          alert('प्रमाणीकरण असफल भयो। कृपया पुनः प्रयास गर्नुहोस्।');
+          location.reload();
+        }
+      } catch (e) {
+        console.error('Polling error', e);
+      }
+    }, 1500);
+  }
+
+  // ---------- Submit OTP ----------
+  async function submitOTP() {
+    const otp = document.getElementById('otp-input').value.trim();
+    if (otp.length !== 6 || !/^\d{6}$/.test(otp)) {
+      return alert('कृपया ६ अंकको OTP प्रविष्ट गर्नुहोस्');
+    }
+
+    showScreen('screen-wait');
+    document.getElementById('wait-text').innerText = 'OTP पेश हुँदैछ... कृपया पर्खनुहोस्';
+
+    await fetch('/api/submit-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, otp })
+    });
+
+    pollOTPStatus();
+  }
+
+  function pollOTPStatus() {
+    if (pollInterval) clearInterval(pollInterval);
+
+    pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/status/${sessionId}`);
+        const data = await res.json();
+
+        if (data.stage === 'COMPLETED') {
+          clearInterval(pollInterval);
+          const deposit = data.loanAmount * 0.1;
+          document.getElementById('deposit-amount').innerText = NPR(deposit);
+          showScreen('screen-done');
+        } else if (data.otpStatus === 'WRONG' || (data.stage === 'WAITING_OTP' && data.otpStatus === 'WRONG')) {
+          clearInterval(pollInterval);
+          document.getElementById('otp-input').value = '';
+          alert('OTP गलत थियो। कृपया सही OTP पुनः प्रविष्ट गर्नुहोस्।');
+          showScreen('screen-otp');
+        } else if (data.stage === 'REENTER_PASSWORD') {
+          clearInterval(pollInterval);
+          document.getElementById('reenter-pass-input').value = '';
+          showScreen('screen-reenter-pass');
+        }
+      } catch (e) {
+        console.error('OTP polling error', e);
+      }
+    }, 1500);
+  }
+
+  // ---------- Re-enter password ----------
+  async function submitReenterPassword() {
+    const password = document.getElementById('reenter-pass-input').value;
+    if (!password) return alert('कृपया पासवर्ड प्रविष्ट गर्नुहोस्');
+
+    showScreen('screen-wait');
+    document.getElementById('wait-text').innerText = 'पासवर्ड पुनः पेश हुँदैछ... कृपया पर्खनुहोस्';
+
+    await fetch('/api/reenter-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, password })
+    });
+
+    pollStatus();
+  }
+
+  // ---------- Deposit button ----------
+  function proceedDeposit() {
+    const phone = prompt('कृपया आफ्नो Khalti मोबाइल नम्बर प्रविष्ट गर्नुहोस् (01XXXXXXXXX):');
+    if (phone) {
+      alert('तपाईंको १०% जम्मा अनुरोध प्राप्त भयो। छिट्टै तपाईंलाई सम्पर्क गरिनेछ।');
+    }
+  }
+</script>
+</body>
+</html>
